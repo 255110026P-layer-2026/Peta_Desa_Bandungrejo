@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/DesaBandungRejo_0.js"></script>
+        <script src="data/jalanDesaBandungRejo_1.js"></script>
+        <script src="data/BangunanDesaBandungRejo_2.js"></script>
+        <script src="data/TITIKDesaBandungRejo_3.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+            highlightLayer.openPopup();
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[0.6702761989840467,122.61260782839952],[0.692086499721775,122.6557450036009]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_DesaBandungRejo_0(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KD_PROV'] !== null ? autolinker.link(String(feature.properties['KD_PROV']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KD_KABKOTA'] !== null ? autolinker.link(String(feature.properties['KD_KABKOTA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KD_KEC'] !== null ? autolinker.link(String(feature.properties['KD_KEC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KD_DESA'] !== null ? autolinker.link(String(feature.properties['KD_DESA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NM_PROV'] !== null ? autolinker.link(String(feature.properties['NM_PROV']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NM_KABKOTA'] !== null ? autolinker.link(String(feature.properties['NM_KABKOTA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NM_KEC'] !== null ? autolinker.link(String(feature.properties['NM_KEC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NM_DESA'] !== null ? autolinker.link(String(feature.properties['NM_DESA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['LUAS_DESA'] !== null ? autolinker.link(String(feature.properties['LUAS_DESA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_DesaBandungRejo_0_0() {
+            return {
+                pane: 'pane_DesaBandungRejo_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 3.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(196,60,57,0.054901960784313725)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_DesaBandungRejo_0');
+        map.getPane('pane_DesaBandungRejo_0').style.zIndex = 400;
+        map.getPane('pane_DesaBandungRejo_0').style['mix-blend-mode'] = 'normal';
+        var layer_DesaBandungRejo_0 = new L.geoJson(json_DesaBandungRejo_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_DesaBandungRejo_0',
+            layerName: 'layer_DesaBandungRejo_0',
+            pane: 'pane_DesaBandungRejo_0',
+            onEachFeature: pop_DesaBandungRejo_0,
+            style: style_DesaBandungRejo_0_0,
+        });
+        bounds_group.addLayer(layer_DesaBandungRejo_0);
+        map.addLayer(layer_DesaBandungRejo_0);
+        function pop_jalanDesaBandungRejo_1(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['nama_jln'] !== null ? autolinker.link(String(feature.properties['nama_jln']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['jns_jln'] !== null ? autolinker.link(String(feature.properties['jns_jln']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['luas_jln'] !== null ? autolinker.link(String(feature.properties['luas_jln']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_jalanDesaBandungRejo_1_0(feature) {
+            switch(String(feature.properties['jns_jln'])) {
+                case 'Jalan Desa':
+                    return {
+                pane: 'pane_jalanDesaBandungRejo_1',
+                opacity: 1,
+                color: 'rgba(68,1,84,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'Jalan Kabupaten':
+                    return {
+                pane: 'pane_jalanDesaBandungRejo_1',
+                opacity: 1,
+                color: 'rgba(58,82,139,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'Jalan Kampung':
+                    return {
+                pane: 'pane_jalanDesaBandungRejo_1',
+                opacity: 1,
+                color: 'rgba(32,144,141,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'Jalur Irigasi':
+                    return {
+                pane: 'pane_jalanDesaBandungRejo_1',
+                opacity: 1,
+                color: 'rgba(93,201,98,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_jalanDesaBandungRejo_1',
+                opacity: 1,
+                color: 'rgba(253,231,37,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_jalanDesaBandungRejo_1');
+        map.getPane('pane_jalanDesaBandungRejo_1').style.zIndex = 401;
+        map.getPane('pane_jalanDesaBandungRejo_1').style['mix-blend-mode'] = 'normal';
+        var layer_jalanDesaBandungRejo_1 = new L.geoJson(json_jalanDesaBandungRejo_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_jalanDesaBandungRejo_1',
+            layerName: 'layer_jalanDesaBandungRejo_1',
+            pane: 'pane_jalanDesaBandungRejo_1',
+            onEachFeature: pop_jalanDesaBandungRejo_1,
+            style: style_jalanDesaBandungRejo_1_0,
+        });
+        bounds_group.addLayer(layer_jalanDesaBandungRejo_1);
+        map.addLayer(layer_jalanDesaBandungRejo_1);
+        function pop_BangunanDesaBandungRejo_2(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['nama_bngn'] !== null ? autolinker.link(String(feature.properties['nama_bngn']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['jns_bngn'] !== null ? autolinker.link(String(feature.properties['jns_bngn']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['luas_bngn'] !== null ? autolinker.link(String(feature.properties['luas_bngn']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_BangunanDesaBandungRejo_2_0(feature) {
+            switch(String(feature.properties['jns_bngn'])) {
+                case 'ALUN-ALUN':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(215,25,28,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'BALAI DESA':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(229,79,53,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'BENGKEL':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(243,133,78,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'GILINGAN PADI':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(254,182,105,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'KANTOR DESA':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(254,211,140,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PENGINAPAN':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,241,174,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PUSKESDES':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(240,249,186,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Rumah Ibadah':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(210,237,176,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'SEKOLAH':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(179,224,167,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'TOKO':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(136,197,170,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'WARUNG MAKAN':
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(89,164,178,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_BangunanDesaBandungRejo_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(43,131,186,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_BangunanDesaBandungRejo_2');
+        map.getPane('pane_BangunanDesaBandungRejo_2').style.zIndex = 402;
+        map.getPane('pane_BangunanDesaBandungRejo_2').style['mix-blend-mode'] = 'normal';
+        var layer_BangunanDesaBandungRejo_2 = new L.geoJson(json_BangunanDesaBandungRejo_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_BangunanDesaBandungRejo_2',
+            layerName: 'layer_BangunanDesaBandungRejo_2',
+            pane: 'pane_BangunanDesaBandungRejo_2',
+            onEachFeature: pop_BangunanDesaBandungRejo_2,
+            style: style_BangunanDesaBandungRejo_2_0,
+        });
+        bounds_group.addLayer(layer_BangunanDesaBandungRejo_2);
+        map.addLayer(layer_BangunanDesaBandungRejo_2);
+        function pop_TITIKDesaBandungRejo_3(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['nm_titik'] !== null ? autolinker.link(String(feature.properties['nm_titik']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['jns_titik'] !== null ? autolinker.link(String(feature.properties['jns_titik']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_TITIKDesaBandungRejo_3_0(feature) {
+            switch(String(feature.properties['jns_titik'])) {
+                case 'MENARA TELEKOMUNIKASI':
+                    return {
+                pane: 'pane_TITIKDesaBandungRejo_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(75,53,211,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PAPAN NAMA KANTOR':
+                    return {
+                pane: 'pane_TITIKDesaBandungRejo_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(87,219,171,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'TUGU':
+                    return {
+                pane: 'pane_TITIKDesaBandungRejo_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(213,25,91,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_TITIKDesaBandungRejo_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(196,216,67,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_TITIKDesaBandungRejo_3');
+        map.getPane('pane_TITIKDesaBandungRejo_3').style.zIndex = 403;
+        map.getPane('pane_TITIKDesaBandungRejo_3').style['mix-blend-mode'] = 'normal';
+        var layer_TITIKDesaBandungRejo_3 = new L.geoJson(json_TITIKDesaBandungRejo_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_TITIKDesaBandungRejo_3',
+            layerName: 'layer_TITIKDesaBandungRejo_3',
+            pane: 'pane_TITIKDesaBandungRejo_3',
+            onEachFeature: pop_TITIKDesaBandungRejo_3,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_TITIKDesaBandungRejo_3_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_TITIKDesaBandungRejo_3);
+        map.addLayer(layer_TITIKDesaBandungRejo_3);
+        var overlaysTree = [
+            {label: 'TITIK Desa Bandung Rejo<br /><table><tr><td style="text-align: center;"><img src="legend/TITIKDesaBandungRejo_3_MENARATELEKOMUNIKASI0.png" /></td><td>MENARA TELEKOMUNIKASI</td></tr><tr><td style="text-align: center;"><img src="legend/TITIKDesaBandungRejo_3_PAPANNAMAKANTOR1.png" /></td><td>PAPAN NAMA KANTOR</td></tr><tr><td style="text-align: center;"><img src="legend/TITIKDesaBandungRejo_3_TUGU2.png" /></td><td>TUGU</td></tr><tr><td style="text-align: center;"><img src="legend/TITIKDesaBandungRejo_3_3.png" /></td><td></td></tr></table>', layer: layer_TITIKDesaBandungRejo_3},
+            {label: 'Bangunan Desa Bandung Rejo<br /><table><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_ALUNALUN0.png" /></td><td>ALUN-ALUN</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_BALAIDESA1.png" /></td><td>BALAI DESA</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_BENGKEL2.png" /></td><td>BENGKEL</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_GILINGANPADI3.png" /></td><td>GILINGAN PADI</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_KANTORDESA4.png" /></td><td>KANTOR DESA</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_PENGINAPAN5.png" /></td><td>PENGINAPAN</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_PUSKESDES6.png" /></td><td>PUSKESDES</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_RumahIbadah7.png" /></td><td>Rumah Ibadah</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_SEKOLAH8.png" /></td><td>SEKOLAH</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_TOKO9.png" /></td><td>TOKO</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_WARUNGMAKAN10.png" /></td><td>WARUNG MAKAN</td></tr><tr><td style="text-align: center;"><img src="legend/BangunanDesaBandungRejo_2_11.png" /></td><td></td></tr></table>', layer: layer_BangunanDesaBandungRejo_2},
+            {label: 'jalan Desa Bandung Rejo<br /><table><tr><td style="text-align: center;"><img src="legend/jalanDesaBandungRejo_1_JalanDesa0.png" /></td><td>Jalan Desa</td></tr><tr><td style="text-align: center;"><img src="legend/jalanDesaBandungRejo_1_JalanKabupaten1.png" /></td><td>Jalan Kabupaten</td></tr><tr><td style="text-align: center;"><img src="legend/jalanDesaBandungRejo_1_JalanKampung2.png" /></td><td>Jalan Kampung</td></tr><tr><td style="text-align: center;"><img src="legend/jalanDesaBandungRejo_1_JalurIrigasi3.png" /></td><td>Jalur Irigasi</td></tr><tr><td style="text-align: center;"><img src="legend/jalanDesaBandungRejo_1_4.png" /></td><td></td></tr></table>', layer: layer_jalanDesaBandungRejo_1},
+            {label: '<img src="legend/DesaBandungRejo_0.png" /> Desa Bandung Rejo', layer: layer_DesaBandungRejo_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        </script>        
+    </body>
+</html>
